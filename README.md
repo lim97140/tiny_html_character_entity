@@ -25,3 +25,10 @@ decode_bytes(b"caf\xc3\xa9 &amp; tea")
 ## The awkward edge
 
 Numeric references are not a straight `chr()`. HTML remaps the C1 control range (`&#128;`–`&#159;`) to the Windows-1252 characters that browsers have always shown — so `&#153;` is `™`, not the invisible control character. Code points that are not valid Unicode scalar values (surrogates, above `0x10FFFF`) and the null code point become U+FFFD. This is what browsers do and what `html.unescape` does; the difference here is that under `strict=True` you get an error instead of a replacement character.
+
+## Performance
+
+The window keeps a bounded buffer, so `push` is constant time and memory does not
+grow with the length of the stream. `peak` and `trough` are linear in the window
+size, which is the trade that keeps `push` cheap.
+
